@@ -1,0 +1,94 @@
+@startuml FinPulse_Data_Flow
+
+' Styling configuration for a clean modern look
+skinparam BackgroundColor #FFFFFF
+skinparam componentStyle uml2
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+
+title FinPulse SaaS End-to-End Core Data Flow
+
+actor "Asset Manager / User" as User #LightBlue
+
+box "Next.js 16 Edge & Routing Layer" #LightCyan
+    participant "Clerk Edge Middleware\n(middleware.ts)" as Middleware
+    participant "Dashboard Layout Shell\n(app/dashboard/layout.tsx)" as Layout
+    participant "Parallel Slots & Skeletons\n(@analytics / @workspace)" as Slots
+end box
+
+box "Serverless Logic & Security (Vercel)" #Lavender
+    participant "Next.js Server Actions\n(lib/actions.ts)" as Actions
+    participant "Svix Webhook Validator\n(api/webhooks/clerk)" as Webhook
+end box
+
+box "Database & Identity" #LightYellow
+    database "Neon Serverless PostgreSQL\n(Drizzle ORM)" as DB
+    entity "Clerk Identity Provider\n(External)" as Clerk
+end box
+
+== User Dashboard Navigation Flow ==
+
+User -> Middleware : Requests secure workspace path (e.g. /dashboard)
+activate Middleware
+
+Middleware -> Middleware : Match route against createRouteMatcher
+note right of Middleware
+    Guards protected VIP 
+    dashboard configurations
+end note
+
+Middleware -> Layout : Validates active authentication token session
+deactivate Middleware
+activate Layout
+
+Layout -> Slots : Splits view into independent layout containers
+deactivate Layout
+activate Slots
+
+Slots -> DB : Asynchronously streams layout calculations via Suspense
+activate DB
+DB --> Slots : Resolves database dataset chunk payload
+deactivate DB
+
+Slots --> User : Renders complete UI layout grid once resolved
+deactivate Slots
+
+== Data Mutation via Server Actions ==
+
+User -> Actions : Mutates portfolio asset (Add / Delete asset action)
+activate Actions
+
+Actions -> DB : Executes type-safe schema database mutations (Drizzle ORM)
+activate DB
+DB --> Actions : Confirms database update transaction complete
+deactivate DB
+
+Actions -> Actions : Invokes revalidatePath("/dashboard")
+note right of Actions
+    Purges server-side render cache 
+    to fetch fresh database state
+end note
+
+Actions --> User : Automatically streams revalidated UI changes down
+deactivate Actions
+
+== Asynchronous Identity Synchronization Flow ==
+
+Clerk -> Webhook : Triggers user.created event notification string
+activate Webhook
+
+Webhook -> Webhook : Extracts Svix header signature credentials
+note left of Webhook
+    Cryptographically verifies 
+    incoming payload integrity
+end note
+
+Webhook -> DB : Inserts synchronized profile records into Users table
+activate DB
+DB --> Webhook : Profile registration transaction complete
+deactivate DB
+
+Webhook --> Clerk : Returns 200 OK status confirmation code
+deactivate Webhook
+
+@enduml

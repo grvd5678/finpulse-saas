@@ -25,21 +25,29 @@ Designed from the ground up to scale seamlessly with **$0 idle infrastructure co
 
 ## 🚀 Key Features
 
-- **🏢 Multi-Tenant Client Portals (`/[tenant]`):**
-  - Isolated branded tenant workspaces (e.g., `/alpha`, `/acme`) with dedicated badge colors, accent styles, and localized contexts powered by `lib/tenantConfig.ts`.
-  - Architecture ready for custom domain / subdomain rewrites.
+- **🏢 Subdomain-Level Multi-Tenancy & Edge Rewrites (`middleware.ts` & `/[tenant]`):**
+  - Edge middleware dynamically intercepts subdomains (e.g. `alpha.yourdomain.com` or `alpha.localhost:3000`) and query overrides (`?tenant=acme`), rewriting requests directly to isolated tenant portals without exposing path redirects.
+  - Automatically injects `x-tenant` context headers to deliver custom logos, brand badges, and accent themes across all layouts and server components via `lib/tenantConfig.ts`.
 
-- **⚡ Next.js Parallel Routes & Suspense Streaming:**
-  - Employs parallel route slots (`@analytics` and `@workspace`) with independent `loading.tsx` skeletons.
-  - Slow external feeds or analytical calculations stream asynchronously without blocking the executive overview.
+- **⚡ Portfolio Time Machine (Bi-Temporal Neon Ledger):**
+  - Instant scrubbing timeline (`Live`, `T - 24h`, `T - 7d`) to inspect past portfolio states.
+  - Cryptographically structured immutable compliance audit ledger (`audit_logs` table) recording every asset creation, liquidation, actor identity, and change delta for SOC 2 and fintech regulatory compliance.
+
+- **🧠 Native AI Financial Risk Officer (Risk Sentinel):**
+  - Server-side portfolio risk scanner analyzing asset weights, single-asset concentration bottlenecks, and sector beta exposure in real-time.
+  - Actionable **1-Click AI Hedging Rebalancer** that computes optimal counter-balancing assets (e.g., Vanguard Total Bond ETF `BND`) and executes server-side mutations directly into Neon DB.
+
+- **📉 Real-Time Market Shock Simulator (Monte Carlo & Stress-Testing):**
+  - Interactive macroeconomic stress-test engine inside the multiplayer workspace (`@workspace`).
+  - Pre-calibrated macro shock presets: **2008 Financial Crisis (-35%)**, **Fed +50bps Surprise Rate Hike (-9.5%)**, and **AI Super-Cycle Expansion (+22%)** alongside custom shock sliders.
+
+- **👥 Institutional Maker-Checker Workflow (Four-Eyes Principle):**
+  - Collaborative multiplayer workspace with optimistic cell locking and peer activity streams.
+  - Institutional governance requiring dual-signoff authorization: Analysts propose portfolio rebalancing orders as "Makers", which Senior Partners "Check" and clear before executing live changes to Neon DB.
 
 - **📈 Live Asset Holdings & Server Actions:**
   - Real-time asset portfolio tracking (AAPL, NVDA, TSLA, MSFT).
   - Next.js 15+ Server Actions (`lib/actions.ts`) for zero-API-boilerplate asset mutations (Add/Delete) with instant UI revalidation via `revalidatePath("/dashboard")`.
-
-- **👥 Multiplayer Collaborative Workspace:**
-  - Multi-user collaborative workspace with optimistic cell locking and peer activity simulation.
-  - Strict discriminated union event payloads (`CURSOR_MOVE`, `PORTFOLIO_UPDATE`, `WORKSPACE_SYNC`) defined in `types/realtime.ts`.
 
 - **🔒 Enterprise Identity & Automated Neon Database Sync:**
   - Protected VIP dashboard routes (`/dashboard(.*)`) guarded by `@clerk/nextjs` Edge Middleware.
